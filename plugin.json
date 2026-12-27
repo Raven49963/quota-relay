@@ -1,0 +1,30 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "quota-relay",
+  "displayName": "Quota Relay",
+  "version": "1.0.0",
+  "description": "Local-first multi-agent task relay with 5h/weekly quota routing, per-task model & reasoning effort controls, schema handoffs, and a side-pane UI.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open the Quota Relay dashboard to check live 5-hour and weekly quotas across my installed coding CLIs",
+    "Break this feature into a .relay/ atomic task DAG with per-task model and reasoning effort settings",
+    "Run one quota-gated relay turn on my active repository and verify the Gatekeeper report"
+  ],
+  "author": {
+    "name": "Raven49963",
+    "url": "https://github.com/Raven49963"
+  },
+  "homepage": "https://github.com/Raven49963/quota-relay#readme",
+  "repository": "https://github.com/Raven49963/quota-relay",
+  "license": "MIT",
+  "keywords": [
+    "quota",
+    "relay",
+    "multi-agent",
+    "handoff",
+    "codex",
+    "opencode",
+    "claude-code",
+    "automation"
+  ]
+}

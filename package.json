@@ -1,0 +1,21 @@
+{
+  "name": "quota-relay",
+  "version": "1.0.0",
+  "description": "Local-first multi-agent task relay with 5h/weekly quota routing, per-task model & reasoning effort controls, schema handoffs, and a side-pane UI.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Raven49963/quota-relay.git"
+  },
+  "bin": {
+    "quota-relay": "./bin/relay.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build:ui": "node scripts/build-ui.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

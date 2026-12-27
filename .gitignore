@@ -1,0 +1,10 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+
+.relay/
+.env*
+*.zip
+quota-cache.json
+registry.json

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Quota Relay</title>
+    <style>
+      /*__INLINE_CSS__*/
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <!-- Top Header & Project Bar -->
+      <header class="header-card">
+        <div class="header-top">
+          <div class="brand-wrap">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title-row">
+                <h1 class="brand-title">Quota Relay</h1>
+                <span class="pill accent" id="live-status-pill">...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <select id="sel-lang" class="lang-select" aria-label="Language"></select>
+            <button type="button" id="btn-refresh"></button>
+            <button type="button" id="btn-dry-run"></button>
+            <button type="button" class="primary" id="btn-run-tick"></button>
+          </div>
+        </div>
+
+        <div class="project-bar">
+          <div class="project-left">
+            <select id="project-select" aria-label="Active Relay Repository"></select>
+            <button type="button" class="sm" id="btn-open-init"></button>
+            <span class="pill" id="branch-pill" style="display:none"></span>
+          </div>
+          <div class="project-right">
+            <div class="kpi-strip" id="kpi-strip"></div>
+            <button type="button" class="sm" id="btn-ai-plan" style="display:none"></button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Feedback Toast -->
+      <div id="toast" class="toast" role="status" aria-live="polite">
+        <span id="toast-text"></span>
+        <button type="button" class="ghost sm" id="toast-close" aria-label="Close">✕</button>
+      </div>
+
+      <!-- 5-Hour & Weekly Engine Quota Pool -->
+      <section aria-label="Quota Pool">
+        <div class="sec-head">
+          <h2 class="sec-title">
+            <span id="lbl-quota-pool"></span>
+            <span id="quota-updated-label" style="font-weight:400"></span>
+          </h2>
+        </div>
+        <div class="quota-grid" id="quota-grid">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+        <div id="uninstalled-wrap"></div>
+      </section>
+
+      <!-- Next Baton Preview & Routing Policy -->
+      <section class="routing-card" id="routing-card" aria-label="Routing Policy">
+        <div class="next-baton-banner" id="next-baton-banner"></div>
+        <div class="policy-row">
+          <div class="ctrl-inline">
+            <span id="lbl-strategy"></span>
+            <select id="sel-strategy" aria-label="Scheduling strategy">
+              <option value="earliest_reset_first" id="opt-strat-earliest"></option>
+              <option value="highest_quota_first" id="opt-strat-highest"></option>
+              <option value="fixed_order" id="opt-strat-fixed"></option>
+            </select>
+          </div>
+          <div class="ctrl-inline">
+            <span id="lbl-min-5h"></span>
+            <select id="sel-min-5h" aria-label="Minimum 5-hour quota threshold">
+              <option value="10">10%</option>
+              <option value="20">20%</option>
+              <option value="30">30%</option>
+              <option value="40">40%</option>
+            </select>
+          </div>
+          <div class="ctrl-inline">
+            <label for="chk-cross-review">
+              <input type="checkbox" id="chk-cross-review" />
+              <span id="lbl-cross-review"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Four-Tab Workbench -->
+      <section class="workbench-card" aria-label="Workbench">
+        <div class="tabs-header">
+          <div class="tab-nav" role="tablist">
+            <button type="button" role="tab" class="tab-btn active" id="tab-tasks">
+              <span id="lbl-tab-tasks"></span> <span class="pill" id="cnt-tasks">0</span>
+            </button>
+            <button type="button" role="tab" class="tab-btn" id="tab-handoffs">
+              <span id="lbl-tab-handoffs"></span> <span class="pill" id="cnt-handoffs">0</span>
+            </button>
+            <button type="button" role="tab" class="tab-btn" id="tab-spec">
+              <span id="lbl-tab-spec"></span> <span class="pill" id="cnt-decisions">0</span>
+            </button>
+            <button type="button" role="tab" class="tab-btn" id="tab-settings">
+              <span id="lbl-tab-settings"></span>
+            </button>
+            <button type="button" role="tab" class="tab-btn" id="tab-manual">
+              <span id="lbl-tab-manual"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Task Queue -->
+        <div class="tab-pane active" id="pane-tasks">
+          <div class="filter-bar">
+            <div class="filter-pills" id="task-filters">
+              <button type="button" class="filter-btn active" data-filter="all" id="flt-all"></button>
+              <button type="button" class="filter-btn" data-filter="ready" id="flt-ready"></button>
+              <button type="button" class="filter-btn" data-filter="blocked" id="flt-blocked"></button>
+              <button type="button" class="filter-btn" data-filter="done" id="flt-done"></button>
+            </div>
+            <button type="button" class="primary sm" id="btn-add-task"></button>
+          </div>
+          <div id="tasks-list" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+
+        <!-- Tab 2: Handoff Audit Trail -->
+        <div class="tab-pane" id="pane-handoffs"></div>
+
+        <!-- Tab 3: Constitution & Locked Decisions -->
+        <div class="tab-pane" id="pane-spec"></div>
+
+        <!-- Tab 4: Automation & Engine Settings -->
+        <div class="tab-pane" id="pane-settings"></div>
+
+        <!-- Tab 5: Built-in Operations Manual -->
+        <div class="tab-pane" id="pane-manual"></div>
+      </section>
+    </main>
+
+    <!-- Modal 1: Add / Edit Task (with Model & Reasoning Effort selectors) -->
+    <dialog id="dlg-task" closedby="any" aria-labelledby="dlg-task-heading">
+      <form class="dlg-form" id="form-task" method="dialog">
+        <h1 class="dlg-title" id="dlg-task-heading"></h1>
+        <input type="hidden" id="inp-task-edit-id" value="" />
+        <div class="field">
+          <label for="inp-task-title" id="lbl-fld-title"></label>
+          <input type="text" id="inp-task-title" required autofocus />
+        </div>
+        <div class="field">
+          <label for="inp-task-desc" id="lbl-fld-desc"></label>
+          <textarea id="inp-task-desc" rows="2"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="inp-task-policy" id="lbl-fld-policy"></label>
+          <select id="inp-task-policy"></select>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inp-task-model-select" id="lbl-fld-model"></label>
+            <select id="inp-task-model-select"></select>
+          </div>
+          <div class="field">
+            <label for="inp-task-effort" id="lbl-fld-effort"></label>
+            <select id="inp-task-effort"></select>
+          </div>
+        </div>
+
+        <div class="field" id="custom-model-wrap" style="display:none">
+          <label for="inp-task-model-custom" id="lbl-fld-custom-model"></label>
+          <input type="text" class="mono-input" id="inp-task-model-custom" />
+        </div>
+
+        <div class="model-hint" id="task-model-hint"></div>
+
+        <div class="field">
+          <label for="inp-task-paths" id="lbl-fld-paths"></label>
+          <input type="text" class="mono-input" id="inp-task-paths" placeholder="src/client/**, tests/client.test.mjs" />
+        </div>
+        <div class="field">
+          <label for="inp-task-verify" id="lbl-fld-verify"></label>
+          <input type="text" class="mono-input" id="inp-task-verify" placeholder="npm test" />
+        </div>
+        <div class="field">
+          <label for="inp-task-deps" id="lbl-fld-deps"></label>
+          <input type="text" class="mono-input" id="inp-task-deps" placeholder="T-01" />
+        </div>
+
+        <div class="dlg-footer">
+          <button type="submit" value="cancel" formnovalidate id="btn-task-cancel"></button>
+          <button type="submit" value="submit" class="primary" id="btn-task-save"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal 2: Register / Init Project -->
+    <dialog id="dlg-project" closedby="any" aria-labelledby="dlg-project-heading">
+      <form class="dlg-form" id="form-project" method="dialog">
+        <h1 class="dlg-title" id="dlg-project-heading"></h1>
+        <div class="field">
+          <label for="inp-proj-dir" id="lbl-proj-dir"></label>
+          <input type="text" class="mono-input" id="inp-proj-dir" required autofocus placeholder="/path/to/repo" />
+        </div>
+        <div class="field">
+          <label for="inp-proj-name" id="lbl-proj-name"></label>
+          <input type="text" id="inp-proj-name" placeholder="my-service" />
+        </div>
+        <div class="dlg-footer">
+          <button type="submit" value="cancel" formnovalidate id="btn-proj-cancel"></button>
+          <button type="submit" value="submit" class="primary" id="btn-proj-save"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal 3: Resolve Blocker -->
+    <dialog id="dlg-resolve" closedby="any" aria-labelledby="dlg-resolve-heading">
+      <form class="dlg-form" id="form-resolve" method="dialog">
+        <h1 class="dlg-title" id="dlg-resolve-heading"><span id="lbl-resolve-title"></span><span id="resolve-task-id"></span></h1>
+        <div class="field">
+          <label for="inp-resolve-note" id="lbl-resolve-note"></label>
+          <textarea id="inp-resolve-note" rows="2" autofocus></textarea>
+        </div>
+        <div class="field">
+          <label for="inp-resolve-scope" id="lbl-resolve-scope"></label>
+          <input type="text" id="inp-resolve-scope" placeholder="auth / api" />
+        </div>
+        <div class="field">
+          <label for="inp-resolve-rule" id="lbl-resolve-rule"></label>
+          <input type="text" id="inp-resolve-rule" />
+        </div>
+        <div class="ctrl-inline">
+          <label for="inp-resolve-reopen">
+            <input type="checkbox" id="inp-resolve-reopen" checked />
+            <span id="lbl-resolve-reopen"></span>
+          </label>
+        </div>
+        <div class="dlg-footer">
+          <button type="submit" value="cancel" formnovalidate id="btn-resolve-cancel"></button>
+          <button type="submit" value="submit" class="primary" id="btn-resolve-save"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal 4: Edit SPEC.md (Human Only) -->
+    <dialog id="dlg-spec" closedby="any" aria-labelledby="dlg-spec-heading">
+      <form class="dlg-form" id="form-spec" method="dialog">
+        <h1 class="dlg-title" id="dlg-spec-heading"></h1>
+        <div class="field">
+          <label for="inp-spec-content" id="lbl-spec-hint"></label>
+          <textarea class="mono-input" id="inp-spec-content" rows="12" required autofocus></textarea>
+        </div>
+        <div class="dlg-footer">
+          <button type="submit" value="cancel" formnovalidate id="btn-spec-cancel"></button>
+          <button type="submit" value="submit" class="primary" id="btn-spec-save"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal 5: Add Architectural Decision -->
+    <dialog id="dlg-decision" closedby="any" aria-labelledby="dlg-decision-heading">
+      <form class="dlg-form" id="form-decision" method="dialog">
+        <h1 class="dlg-title" id="dlg-decision-heading"></h1>
+        <div class="field">
+          <label for="inp-dec-scope" id="lbl-dec-scope"></label>
+          <input type="text" id="inp-dec-scope" required autofocus placeholder="database / auth" />
+        </div>
+        <div class="field">
+          <label for="inp-dec-rule" id="lbl-dec-rule"></label>
+          <textarea id="inp-dec-rule" rows="3" required></textarea>
+        </div>
+        <div class="dlg-footer">
+          <button type="submit" value="cancel" formnovalidate id="btn-dec-cancel"></button>
+          <button type="submit" value="submit" class="primary" id="btn-dec-save"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal 6: Single Task Directed Run (Engine + Model + Effort override) -->
+    <dialog id="dlg-run-task" closedby="any" aria-labelledby="dlg-run-task-heading">
+      <form class="dlg-form" id="form-run-task" method="dialog">
+        <h1 class="dlg-title" id="dlg-run-task-heading"><span id="lbl-run-title"></span><span id="run-task-id-label"></span></h1>
+        <div class="field">
+          <label for="inp-run-engine" id="lbl-run-engine"></label>
+          <select id="inp-run-engine"></select>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="inp-run-model" id="lbl-run-model"></label>
+            <select id="inp-run-model"></select>
+          </div>
+          <div class="field">
+            <label for="inp-run-effort" id="lbl-run-effort"></label>
+            <select id="inp-run-effort"></select>
+          </div>
+        </div>
+        <div class="dlg-footer">
+          <button type="submit" value="cancel" formnovalidate id="btn-run-cancel"></button>
+          <button type="submit" value="submit" class="primary" id="btn-run-start"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Modal 7: AI Task Decomposition Prompt -->
+    <dialog id="dlg-ai-plan" closedby="any" aria-labelledby="dlg-ai-plan-heading">
+      <form class="dlg-form" id="form-ai-plan" method="dialog">
+        <h1 class="dlg-title" id="dlg-ai-plan-heading"></h1>
+        <div class="field">
+          <label for="inp-ai-goal" id="lbl-ai-goal"></label>
+          <textarea id="inp-ai-goal" rows="4" required autofocus></textarea>
+        </div>
+        <div class="dlg-footer">
+          <button type="submit" value="cancel" formnovalidate id="btn-ai-cancel"></button>
+          <button type="submit" value="submit" class="primary" id="btn-ai-send"></button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module">
+      /*__INLINE_JS__*/
+    </script>
+  </body>
+</html>
